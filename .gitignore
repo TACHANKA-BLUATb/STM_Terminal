@@ -1,0 +1,38 @@
+# Qt Creator
+.qtcreator/
+*.user
+*.user.*
+*.pro.user
+*.pro.user.*
+
+# Build folders
+build/
+build-*/
+cmake-build-*/
+Debug/
+Release/
+debug/
+release/
+
+# Binaries
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*.swo
+*.autosave
+*.oKqVHO
+
+# OS / IDE
+.vscode/
+.vs/
+Thumbs.db
+Desktop.ini
