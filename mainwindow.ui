@@ -27,7 +27,7 @@
       </property>
       <layout class="QGridLayout" name="connectionGridLayout">
        <item row="1" column="1">
-        <widget class="QSpinBox" name="FeedbackSpeedSpinBox">
+        <widget class="QSpinBox" name="feedbackSpeedSpinBox">
          <property name="font">
           <font>
            <pointsize>9</pointsize>
@@ -164,7 +164,7 @@
       </property>
       <layout class="QHBoxLayout" name="loggingLayout">
        <item>
-        <widget class="QPushButton" name="btn_start_log">
+        <widget class="QPushButton" name="startLogButton">
          <property name="font">
           <font>
            <pointsize>9</pointsize>
@@ -177,7 +177,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="btn_stop_log">
+        <widget class="QPushButton" name="stopLogButton">
          <property name="font">
           <font>
            <pointsize>9</pointsize>
@@ -189,7 +189,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="btn_view_log">
+        <widget class="QPushButton" name="viewLogButton">
          <property name="font">
           <font>
            <pointsize>9</pointsize>
@@ -256,7 +256,7 @@
                </property>
                <layout class="QGridLayout" name="trackingGridLayout">
                 <item row="0" column="0">
-                 <widget class="QLabel" name="label_tr">
+                 <widget class="QLabel" name="trackingAngleLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -268,7 +268,7 @@
                  </widget>
                 </item>
                 <item row="0" column="1">
-                 <widget class="QLabel" name="label_dir">
+                 <widget class="QLabel" name="trackingDirectionLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -280,7 +280,7 @@
                  </widget>
                 </item>
                 <item row="0" column="2">
-                 <widget class="QLabel" name="label_spd">
+                 <widget class="QLabel" name="trackingSpeedLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -306,7 +306,7 @@
                </property>
                <layout class="QGridLayout" name="accelGridLayout">
                 <item row="0" column="1">
-                 <widget class="QLabel" name="label_ay">
+                 <widget class="QLabel" name="accelYLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -318,7 +318,7 @@
                  </widget>
                 </item>
                 <item row="0" column="2">
-                 <widget class="QLabel" name="label_az">
+                 <widget class="QLabel" name="accelZLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -330,7 +330,7 @@
                  </widget>
                 </item>
                 <item row="0" column="0">
-                 <widget class="QLabel" name="label_ax">
+                 <widget class="QLabel" name="accelXLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -356,7 +356,7 @@
                </property>
                <layout class="QGridLayout" name="gyroGridLayout">
                 <item row="0" column="0">
-                 <widget class="QLabel" name="label_gx">
+                 <widget class="QLabel" name="gyroXLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -368,7 +368,7 @@
                  </widget>
                 </item>
                 <item row="0" column="1">
-                 <widget class="QLabel" name="label_gy">
+                 <widget class="QLabel" name="gyroYLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -380,7 +380,7 @@
                  </widget>
                 </item>
                 <item row="0" column="2">
-                 <widget class="QLabel" name="label_gz">
+                 <widget class="QLabel" name="gyroZLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -406,7 +406,7 @@
                </property>
                <layout class="QGridLayout" name="targetVectorGridLayout">
                 <item row="0" column="0">
-                 <widget class="QLabel" name="label_tx">
+                 <widget class="QLabel" name="targetXLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -418,7 +418,7 @@
                  </widget>
                 </item>
                 <item row="0" column="1">
-                 <widget class="QLabel" name="label_ty">
+                 <widget class="QLabel" name="targetYLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -430,7 +430,7 @@
                  </widget>
                 </item>
                 <item row="0" column="2">
-                 <widget class="QLabel" name="label_tz">
+                 <widget class="QLabel" name="targetZLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -456,7 +456,7 @@
                </property>
                <layout class="QGridLayout" name="errorGridLayout">
                 <item row="0" column="0">
-                 <widget class="QLabel" name="label_ex">
+                 <widget class="QLabel" name="errorXLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -468,7 +468,7 @@
                  </widget>
                 </item>
                 <item row="0" column="1">
-                 <widget class="QLabel" name="label_ey">
+                 <widget class="QLabel" name="errorYLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -480,7 +480,7 @@
                  </widget>
                 </item>
                 <item row="0" column="2">
-                 <widget class="QLabel" name="label_ez">
+                 <widget class="QLabel" name="errorZLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -506,7 +506,7 @@
                </property>
                <layout class="QGridLayout" name="servoGridLayout">
                 <item row="0" column="0">
-                 <widget class="QLabel" name="label_sx">
+                 <widget class="QLabel" name="servoXLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -518,7 +518,7 @@
                  </widget>
                 </item>
                 <item row="0" column="1">
-                 <widget class="QLabel" name="label_sy">
+                 <widget class="QLabel" name="servoYLabel">
                   <property name="font">
                    <font>
                     <pointsize>9</pointsize>
@@ -535,7 +535,7 @@
             </layout>
            </item>
            <item>
-            <widget class="QLabel" name="label_target">
+            <widget class="QLabel" name="targetLabel">
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -553,7 +553,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_mpu">
+            <widget class="QLabel" name="mpuLabel">
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -571,7 +571,7 @@
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_mode">
+            <widget class="QLabel" name="modeLabel">
              <property name="maximumSize">
               <size>
                <width>16777215</width>
@@ -602,7 +602,7 @@
          <widget class="QGroupBox" name="commandHelpGroupBox">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <pointsize>10</pointsize>
            </font>
           </property>
           <property name="title">
@@ -635,6 +635,11 @@
                  <height>16777215</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>9</pointsize>
+                </font>
+               </property>
                <property name="placeholderText">
                 <string>Введите команду для STM32</string>
                </property>
@@ -647,6 +652,11 @@
                  <width>100</width>
                  <height>16777215</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>9</pointsize>
+                </font>
                </property>
                <property name="text">
                 <string>Очистить ответ</string>
@@ -661,13 +671,18 @@
                  <height>16777215</height>
                 </size>
                </property>
+               <property name="font">
+                <font>
+                 <pointsize>9</pointsize>
+                </font>
+               </property>
                <property name="text">
                 <string>Отправить</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="QCheckBox" name="LogCheckBox">
+              <widget class="QCheckBox" name="logCheckBox">
                <property name="enabled">
                 <bool>true</bool>
                </property>
@@ -676,6 +691,11 @@
                  <width>110</width>
                  <height>16777215</height>
                 </size>
+               </property>
+               <property name="font">
+                <font>
+                 <pointsize>9</pointsize>
+                </font>
                </property>
                <property name="text">
                 <string>Получать логи</string>
@@ -700,7 +720,7 @@
          <widget class="QGroupBox" name="responseGroupBox">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <pointsize>10</pointsize>
            </font>
           </property>
           <property name="title">
@@ -712,7 +732,7 @@
              <property name="font">
               <font>
                <family>Consolas</family>
-               <pointsize>10</pointsize>
+               <pointsize>9</pointsize>
               </font>
              </property>
              <property name="readOnly">

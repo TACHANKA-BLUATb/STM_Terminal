@@ -4,20 +4,21 @@
 #include <QLocale>
 #include <QTranslator>
 
-int main(int argc, char *argv[])
-{
-    QApplication a(argc, argv);
+int main(int argc, char *argv[]) {
+  QApplication app(argc, argv);
 
-    QTranslator translator;
-    const QStringList uiLanguages = QLocale::system().uiLanguages();
-    for (const QString &locale : uiLanguages) {
-        const QString baseName = "STM32_Terminal_" + QLocale(locale).name();
-        if (translator.load(":/i18n/" + baseName)) {
-            a.installTranslator(&translator);
-            break;
-        }
+  QTranslator translator;
+  const QStringList ui_languages = QLocale::system().uiLanguages();
+  for (const QString &locale : ui_languages) {
+    const QString base_name = "STM32_Terminal_" + QLocale(locale).name();
+    if (translator.load(":/i18n/" + base_name)) {
+      app.installTranslator(&translator);
+      break;
     }
-    MainWindow w;
-    w.show();
-    return QApplication::exec();
+  }
+
+  MainWindow main_window;
+  main_window.show();
+
+  return QApplication::exec();
 }
