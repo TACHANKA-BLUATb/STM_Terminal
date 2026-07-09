@@ -77,7 +77,7 @@ class MainWindow : public QMainWindow {
   QSerialPort *m_serial;
   QByteArray m_received_data;
   QFile m_log_file;
-  bool m_is_logging;
+  bool IsLogging() const;
   QString m_current_log_file_name;
   bool m_waiting_for_status_response;
 

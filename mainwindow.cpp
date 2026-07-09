@@ -21,7 +21,6 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
       m_ui(new Ui::MainWindow),
       m_serial(new QSerialPort(this)),
-      m_is_logging(false),
       m_waiting_for_status_response(false) {
   m_ui->setupUi(this);
 
@@ -30,10 +29,10 @@ MainWindow::MainWindow(QWidget *parent)
   m_ui->refreshPortsButton->setText(QString());
   m_ui->refreshPortsButton->setIcon(
       style()->standardIcon(QStyle::SP_BrowserReload));
-  m_ui->refreshPortsButton->setToolTip("Обновить список COM-портов");
+  m_ui->refreshPortsButton->setToolTip(QString("Обновить список COM-портов"));
   m_ui->refreshPortsButton->setFixedSize(34, 30);
 
-  m_ui->sendFeedbackSpeedButton->setToolTip("Отправить: LogSpeed <значение>");
+  m_ui->sendFeedbackSpeedButton->setToolTip(QString("Отправить: LogSpeed <значение>"));
   m_ui->feedbackSpeedSpinBox->setRange(0, 1000000);
 
   connect(m_serial, &QSerialPort::readyRead, this,
@@ -61,7 +60,7 @@ MainWindow::MainWindow(QWidget *parent)
           &MainWindow::LogCheckBoxToggled);
 
   UpdateButtonsState();
-  statusBar()->showMessage("Выберите COM-порт и нажмите «Подключиться».");
+  statusBar()->showMessage(QString("Выберите COM-порт и нажмите «Подключиться»."));
 }
 
 MainWindow::~MainWindow() {
@@ -121,8 +120,8 @@ bool MainWindow::ConnectToSelectedPort() {
 
   if (m_ui->portComboBox->currentIndex() < 0) {
     statusBar()->showMessage(
-        "COM-порты не найдены. Подключите STM32 и нажмите кнопку обновления "
-        "портов.");
+        QString("COM-порты не найдены. Подключите STM32 и нажмите кнопку обновления "
+        "портов."));
     return false;
   }
 
@@ -156,7 +155,7 @@ void MainWindow::DisconnectFromPort() {
     AppendStmResponse("[PC] Отключено от " + port_name);
   }
 
-  if (m_is_logging) {
+  if (IsLogging()) {
     StopLogClicked();
   }
 
@@ -168,6 +167,7 @@ void MainWindow::UpdateButtonsState() {
 
   m_ui->connectButton->setText(is_connected ? "Отключиться" : "Подключиться");
   m_ui->connectButton->setStyleSheet(
+      QString(
       "QPushButton#connectButton {"
       "background-color: rgb(255, 190, 115);"
       "color: black;"
@@ -185,7 +185,7 @@ void MainWindow::UpdateButtonsState() {
       "padding-top: 7px;"
       "padding-right: 5px;"
       "padding-bottom: 5px;"
-      "}");
+      "}"));
 
   m_ui->portComboBox->setEnabled(!is_connected);
   m_ui->refreshPortsButton->setEnabled(!is_connected);
@@ -195,8 +195,8 @@ void MainWindow::UpdateButtonsState() {
   m_ui->feedbackSpeedSpinBox->setEnabled(is_connected);
   m_ui->logCheckBox->setEnabled(is_connected);
 
-  m_ui->startLogButton->setEnabled(!m_is_logging && is_connected);
-  m_ui->stopLogButton->setEnabled(m_is_logging);
+  m_ui->startLogButton->setEnabled(!IsLogging() && is_connected);
+  m_ui->stopLogButton->setEnabled(IsLogging());
 
   const bool log_exists = !m_current_log_file_name.isEmpty() &&
                           QFileInfo::exists(m_current_log_file_name);
@@ -220,39 +220,54 @@ void MainWindow::ConnectButtonClicked() {
 void MainWindow::RefreshPortsClicked() {
   RefreshPorts();
   statusBar()->showMessage(
-      "Список COM-портов обновлён. Подключение не выполнялось.");
+      QStringLiteral("Список COM-портов обновлён. Подключение не выполнялось."));
 }
 
 void MainWindow::ReadSerialData() {
-  m_received_data.append(m_serial->readAll());
+    m_received_data.append(m_serial->readAll());
 
-  while (m_received_data.contains('\n')) {
-    const int line_end = m_received_data.indexOf('\n');
-    const QByteArray raw_line = m_received_data.left(line_end);
-    m_received_data.remove(0, line_end + 1);
+    int line_start = 0;
 
-    const QString line = QString::fromUtf8(raw_line).trimmed();
-    if (line.isEmpty()) {
-      continue;
+    for (int line_end = m_received_data.indexOf('\n', line_start);
+         line_end >= 0;
+         line_end = m_received_data.indexOf('\n', line_start)) {
+
+        int line_length = line_end - line_start;
+
+        if (line_length > 0 &&
+            m_received_data.at(line_start + line_length - 1) == '\r') {
+            --line_length;
+        }
+
+        const QString line = QString::fromUtf8(
+                                 m_received_data.constData() + line_start,
+                                 line_length
+                                 ).trimmed();
+
+        if (line.startsWith("mode=")) {
+            ParseAndDisplay(line);
+            if (m_waiting_for_status_response) {
+                AppendStmResponse(line);
+                m_waiting_for_status_response = false;
+            }
+        } else {
+            AppendStmResponse(line);
+        }
+
+        if (IsLogging() && m_log_file.isOpen()) {
+            QTextStream out(&m_log_file);
+            out << QDateTime::currentDateTime().toString("hh:mm:ss.zzz") << " "
+                << line << "\n";
+            m_log_file.flush();
+        }
+
+        line_start = line_end + 1;
     }
 
-    if (line.startsWith("mode=")) {
-      ParseAndDisplay(line);
-      if (m_waiting_for_status_response) {
-        AppendStmResponse(line);
-        m_waiting_for_status_response = false;
-      }
-    } else {
-      AppendStmResponse(line);
+    // Удаляем только здесь один раз
+    if (line_start > 0) {
+        m_received_data.remove(0, line_start);
     }
-
-    if (m_is_logging && m_log_file.isOpen()) {
-      QTextStream out(&m_log_file);
-      out << QDateTime::currentDateTime().toString("hh:mm:ss.zzz") << " "
-          << line << "\n";
-      m_log_file.flush();
-    }
-  }
 }
 
 QMap<QString, QString> MainWindow::ParseKeyValueLine(const QString &line) const {
@@ -261,9 +276,7 @@ QMap<QString, QString> MainWindow::ParseKeyValueLine(const QString &line) const 
 
   for (const QString &token : tokens) {
     const int separator_pos = token.indexOf('=');
-    if (separator_pos <= 0) {
-      continue;
-    }
+
 
     const QString key = token.left(separator_pos);
     const QString value = token.mid(separator_pos + 1);
@@ -366,43 +379,39 @@ QString MainWindow::GetCurrentTimestamp() const {
 }
 
 void MainWindow::StartLogClicked() {
-  if (m_is_logging || !m_serial->isOpen()) {
-    return;
-  }
+    if (IsLogging() || !m_serial->isOpen()) {
+        return;
+    }
 
-  m_current_log_file_name = QString("Log_%1.txt").arg(GetCurrentTimestamp());
-  m_log_file.setFileName(m_current_log_file_name);
+    m_current_log_file_name = QString("Log_%1.txt").arg(GetCurrentTimestamp());
+    m_log_file.setFileName(m_current_log_file_name);
 
-  if (m_log_file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    m_is_logging = true;
-    UpdateButtonsState();
-    statusBar()->showMessage("Логирование начато: " + m_current_log_file_name);
-    return;
-  }
+    if (m_log_file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        UpdateButtonsState();
+        statusBar()->showMessage(QString("Логирование начато: " + m_current_log_file_name));
+        return;
+    }
 
-  statusBar()->showMessage("Ошибка создания файла лога!");
-  m_current_log_file_name.clear();
+    statusBar()->showMessage(QString("Ошибка создания файла лога!"));
+    m_current_log_file_name.clear();
 }
 
 void MainWindow::StopLogClicked() {
-  if (!m_is_logging) {
-    return;
-  }
+    if (!IsLogging()) {
+        return;
+    }
 
-  if (m_log_file.isOpen()) {
     m_log_file.close();
-  }
 
-  m_is_logging = false;
-  UpdateButtonsState();
-  statusBar()->showMessage("Логирование остановлено. Файл сохранён: " +
-                           m_current_log_file_name);
+    UpdateButtonsState();
+    statusBar()->showMessage(QString("Логирование остановлено. Файл сохранён: " +
+                                     m_current_log_file_name));
 }
 
 void MainWindow::ViewLogClicked() {
   if (m_current_log_file_name.isEmpty() ||
       !QFileInfo::exists(m_current_log_file_name)) {
-    statusBar()->showMessage("Нет сохранённого лога");
+    statusBar()->showMessage(QString("Нет сохранённого лога"));
     return;
   }
 
@@ -413,7 +422,7 @@ void MainWindow::ViewLogClicked() {
 void MainWindow::SendCommandClicked() {
   if (!m_serial->isOpen()) {
     statusBar()->showMessage(
-        "Сначала подключитесь к STM32 кнопкой «Подключиться».");
+        QString("Сначала подключитесь к STM32 кнопкой «Подключиться»."));
     return;
   }
 
@@ -429,18 +438,18 @@ void MainWindow::SendCommandClicked() {
     AppendStmResponse("[PC] > " + command);
     m_waiting_for_status_response = (command.toLower() == "status");
     m_ui->commandLineEdit->clear();
-    statusBar()->showMessage("Команда отправлена: " + command);
+    statusBar()->showMessage(QString("Команда отправлена: " + command));
     return;
   }
 
-  statusBar()->showMessage("Ошибка отправки команды: " +
-                           m_serial->errorString());
+  statusBar()->showMessage(QString("Ошибка отправки команды: " +
+                           m_serial->errorString()));
 }
 
 void MainWindow::SendFeedbackSpeedClicked() {
   if (!m_serial->isOpen()) {
     statusBar()->showMessage(
-        "Сначала подключитесь к STM32 кнопкой «Подключиться».");
+        QString("Сначала подключитесь к STM32 кнопкой «Подключиться»."));
     return;
   }
 
@@ -451,18 +460,18 @@ void MainWindow::SendFeedbackSpeedClicked() {
 
   if (written == payload.size()) {
     AppendStmResponse("[PC] > " + command);
-    statusBar()->showMessage("Частота вывода отправлена: " + command);
+    statusBar()->showMessage(QString("Частота вывода отправлена: " + command));
     return;
   }
 
-  statusBar()->showMessage("Ошибка отправки команды: " +
-                           m_serial->errorString());
+  statusBar()->showMessage(QString("Ошибка отправки команды: " +
+                           m_serial->errorString()));
 }
 
 void MainWindow::LogCheckBoxToggled(bool checked) {
   if (!m_serial->isOpen()) {
     statusBar()->showMessage(
-        "Сначала подключитесь к STM32 кнопкой «Подключиться».");
+        QString("Сначала подключитесь к STM32 кнопкой «Подключиться»."));
     return;
   }
 
@@ -477,10 +486,14 @@ void MainWindow::LogCheckBoxToggled(bool checked) {
     return;
   }
 
-  statusBar()->showMessage("Ошибка отправки команды: " +
-                           m_serial->errorString());
+  statusBar()->showMessage(QString("Ошибка отправки команды: " +
+                           m_serial->errorString()));
 }
 
 void MainWindow::ClearResponseClicked() {
   m_ui->responseTextEdit->clear();
+}
+
+bool MainWindow::IsLogging() const {
+    return m_log_file.isOpen();
 }
